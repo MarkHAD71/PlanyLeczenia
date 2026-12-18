@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plany leczenia HADENT</title>
+<meta name="theme-color" content="#622A25">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plany HADENT">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--brown:#622A25;--brown-2:#8a4a42;--ink:#2b211f;--muted:#7d6e6a;--border:#e3d8d4;--bg:#f7f3f1;--card:#fff;--ok:#3d8b4f;--warn:#d98c1a;--red:#c0392b;--blue:#2f6fb0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:var(--brown);margin:0}
+button,input,select{font:inherit}
+.btn{border:1px solid var(--border);background:#fff;color:var(--ink);border-radius:9px;padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--brown-2)}
+.btn.primary{background:var(--brown);border-color:var(--brown);color:#fff}
+.btn.sm{padding:5px 10px;font-size:13.5px}
+.btn.danger{color:var(--red)}
+input,select{border:1px solid var(--border);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);min-width:0}
+input:focus,select:focus,.btn:focus-visible{outline:2px solid var(--brown-2);outline-offset:1px}
+[hidden]{display:none!important}
+.center{min-height:100vh;display:grid;place-items:center;padding:16px}
+.login{width:100%;max-width:380px;background:#fff;border-radius:16px;padding:28px 24px;box-shadow:0 10px 40px rgba(98,42,37,.12);display:grid;gap:12px}
+.login .logo{font-family:Georgia,serif;font-weight:bold;letter-spacing:.12em;color:var(--brown);font-size:28px;text-align:center}
+.login p{margin:0;text-align:center;color:var(--muted)}
+.login label{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
+.err{color:var(--red);font-size:14px;min-height:1em}
+.note{background:#fff8e6;border:1px solid #f1d48a;border-radius:10px;padding:10px 12px;font-size:14px}
+header.top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+header .brand{font-family:Georgia,serif;font-weight:bold;letter-spacing:.1em;color:var(--brown);font-size:19px}
+header .who{margin-left:auto;color:var(--muted);font-size:14px;text-align:right}
+header .who b{color:var(--ink)}
+nav.tabs{display:flex;gap:4px}
+nav.tabs button{border:0;background:none;padding:6px 10px;border-radius:8px;cursor:pointer;color:var(--muted)}
+nav.tabs button[aria-pressed=true]{background:var(--bg);color:var(--brown);font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.kpi span{display:block;color:var(--muted);font-size:13.5px}
+.kpi b{font-size:30px;font-family:Georgia,serif;color:var(--brown)}
+.kpi small{color:var(--muted)}
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar .grow{flex:1 1 200px}
+.newbtns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.plist{display:grid;gap:10px}
+.prow{background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(180px,1.3fr) minmax(200px,1.6fr) auto;gap:8px 16px;align-items:center}
+.prow.closed{opacity:.72}
+.prow .nm b{font-size:16px;display:block}
+.prow .nm small{color:var(--muted);display:block}
+.tag{display:inline-block;font-size:12px;border-radius:999px;padding:1px 8px;margin-right:4px;border:1px solid var(--border);color:var(--brown-2);background:#fbf7f5}
+.tag.proto{color:var(--blue);background:#f2f7fc;border-color:#cfe0f1}
+.tag.end{color:var(--ok);border-color:#bfe0c7;background:#f1faf3}
+.prog{display:grid;gap:4px}
+.prog .pb{height:10px;border-radius:99px;background:#eee6e3;overflow:hidden}
+.prog .pb i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.prog .pt{font-size:13.5px;color:var(--muted)}
+.prog .pt b{color:var(--ink)}
+.prog .nx{font-size:13.5px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.acts select{padding:5px 8px;font-size:13.5px;max-width:190px}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+table.team{width:100%;border-collapse:collapse}
+table.team th,table.team td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:middle}
+table.team th{font-size:13px;color:var(--muted);font-weight:600}
+table.team td input[type=text]{width:100%}
+.byop{display:grid;gap:6px}
+.byop .r{display:grid;grid-template-columns:minmax(120px,1fr) 70px minmax(100px,2fr) 48px;gap:10px;align-items:center;font-size:14px}
+.byop .r .pb{height:8px;border-radius:99px;background:#eee6e3;overflow:hidden}.byop .r .pb i{display:block;height:100%;background:var(--brown-2)}
+dialog{border:0;border-radius:16px;padding:20px;width:min(440px,calc(100vw - 32px));box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(40,20,18,.35)}
+dialog form{display:grid;gap:12px}
+dialog label{display:grid;gap:4px;font-size:13.5px;color:var(--muted)}
+dialog .row{display:flex;gap:8px;justify-content:flex-end}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:10px;z-index:50;font-size:14px}
+.offline{background:#fdecea;color:var(--red);text-align:center;padding:6px;font-size:14px}
+@media (max-width:760px){.prow{grid-template-columns:1fr}.acts{justify-content:flex-start}.newbtns{margin-left:0}header .who{margin-left:0;text-align:left}}
+</style>
+</head>
+<body>
+<div class="offline" id="offline" hidden>Brak internetu – lista pacjentów może być nieaktualna. Zmiany w planach zapiszą się po odzyskaniu połączenia.</div>
+
+<!-- logowanie -->
+<section class="center" id="vLogin" hidden>
+  <form class="login" id="loginForm">
+    <div class="logo">HADENT</div>
+    <p>Plany leczenia · zaloguj się</p>
+    <div class="note" id="setupNote" hidden>Aplikacja nie jest jeszcze połączona z bazą. Uzupełnij plik <b>config.js</b> (adres i klucz Supabase) – instrukcja w pliku <b>INSTRUKCJA.md</b>.</div>
+    <label>E-mail<input type="email" id="lEmail" autocomplete="username" required></label>
+    <label>Hasło<input type="password" id="lPass" autocomplete="current-password" required></label>
+    <div class="err" id="lErr"></div>
+    <button class="btn primary" id="lBtn">Zaloguj się</button>
+  </form>
+</section>
+
+<!-- aplikacja -->
+<div id="vApp" hidden>
+  <header class="top">
+    <span class="brand">HADENT</span>
+    <nav class="tabs" id="tabs">
+      <button data-tab="pat" aria-pressed="true">Pacjenci</button>
+      <button data-tab="team" id="teamTab" hidden>Zespół</button>
+    </nav>
+    <span class="who" id="who"></span>
+    <button class="btn sm" id="logout">Wyloguj</button>
+  </header>
+
+  <main id="tPat">
+    <div class="kpis" id="kpis"></div>
+    <div class="card" id="byOp" hidden><h3 style="font-size:17px;margin-bottom:10px">Pacjenci w trakcie leczenia według opiekunów</h3><div class="byop" id="byOpList"></div></div>
+    <div class="bar">
+      <input class="grow" type="search" id="q" placeholder="Szukaj pacjenta…" aria-label="Szukaj pacjenta">
+      <select id="fStatus" aria-label="Status"><option value="aktywny">W trakcie leczenia</option><option value="zakonczony">Zakończone</option><option value="">Wszystkie</option></select>
+      <select id="fOp" aria-label="Opiekun" hidden></select>
+      <select id="fKind" aria-label="Rodzaj planu"><option value="">Wszystkie plany</option><option value="bio">Biologiczne</option><option value="proto">Chirurgiczno-protetyczne</option></select>
+      <span class="newbtns"><button class="btn primary" data-new="bio">+ Plan biologiczny</button><button class="btn primary" data-new="proto">+ Plan chirurgiczno-protetyczny</button></span>
+    </div>
+    <div class="plist" id="plist"></div>
+  </main>
+
+  <main id="tTeam" hidden>
+    <div class="card">
+      <h2 style="font-size:20px;margin-bottom:6px">Zespół</h2>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:14px">Nowe konto zakłada się w panelu Supabase (Authentication → Users → Add user). Pojawi się tutaj jako „opiekun” – wpisz imię i nazwisko oraz rolę.
+        <b>Opiekun</b> widzi tylko swoich pacjentów, <b>koordynator</b> i <b>lekarz</b> – wszystkich. Tylko koordynator zmienia role, przypisuje opiekunów i usuwa plany.</p>
+      <div style="overflow-x:auto"><table class="team"><thead><tr><th>Imię i nazwisko</th><th>Rola</th><th>Aktywne konto</th><th>Pacjenci w trakcie</th></tr></thead><tbody id="teamBody"></tbody></table></div>
+    </div>
+  </main>
+</div>
+
+<dialog id="dNew"><form method="dialog" id="newForm">
+  <h3 id="dNewT">Nowy plan</h3>
+  <label>Imię i nazwisko pacjenta<input id="nPatient" required></label>
+  <label id="nOpWrap">Opiekun pacjenta<select id="nOp"></select></label>
+  <div class="err" id="nErr"></div>
+  <div class="row"><button class="btn" value="cancel" formnovalidate>Anuluj</button><button class="btn primary" id="nOk" value="ok">Utwórz i otwórz plan</button></div>
+</form></dialog>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+"use strict";
+const KEYS = { bio: "hadent-plan-leczenia-v2", proto: "hadent-plan-chp-v1" };
+const PAGES = { bio: "bio.html", proto: "proto.html" };
+const KIND_LBL = { bio: "biologiczny", proto: "chirurgiczno-protetyczny" };
+const ROLE_LBL = { opiekun: "Opiekun", koordynator: "Koordynator", lekarz: "Lekarz" };
+const PKEY = "hadent-pending", OKEY = "hadent-open-plan";
+const C = window.HADENT_CONFIG || {};
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = (p) => p.total ? Math.round(p.done / p.total * 100) : 0;
+const plDate = (iso) => iso ? new Date(iso).toLocaleDateString("pl-PL") : "";
+function toast(t){ const e = $("#toast"); e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 2600); }
+function pending(){ try { return JSON.parse(localStorage.getItem(PKEY) || "{}"); } catch(e) { return {}; } }
+function setPending(p){ localStorage.setItem(PKEY, JSON.stringify(p)); }
+function ui(){ try { return JSON.parse(localStorage.getItem("hadent-ui") || "{}"); } catch(e) { return {}; } }
+function saveUi(){ try { localStorage.setItem("hadent-ui", JSON.stringify({ q:$("#q").value, s:$("#fStatus").value, o:$("#fOp").value, k:$("#fKind").value })); } catch(e) {} }
+
+let sb = null, me = null, team = [], plans = [];
+const sees = () => me && (me.role === "koordynator" || me.role === "lekarz");
+const isKoord = () => me && me.role === "koordynator";
+const nameOf = (id) => { const p = team.find(t => t.id === id); return p ? p.full_name : "— bez opiekuna —"; };
+
+function show(v){ $("#vLogin").hidden = v !== "login"; $("#vApp").hidden = v !== "app"; }
+
+async function init(){
+  window.addEventListener("online", () => { $("#offline").hidden = true; flush().then(load); });
+  window.addEventListener("offline", () => $("#offline").hidden = false);
+  $("#offline").hidden = navigator.onLine;
+  if (!C.url || !C.anonKey || !window.supabase) {
+    show("login"); $("#setupNote").hidden = false; $("#lBtn").disabled = true;
+    if (C.url && !window.supabase) $("#setupNote").textContent = "Nie udało się wczytać modułu logowania – sprawdź połączenie z internetem.";
+    return;
+  }
+  sb = window.supabase.createClient(C.url, C.anonKey);
+  const { data } = await sb.auth.getSession();
+  if (data.session) await enter(data.session.user); else show("login");
+}
+
+$("#loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault(); $("#lErr").textContent = ""; $("#lBtn").disabled = true;
+  const { data, error } = await sb.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lPass").value });
+  $("#lBtn").disabled = false;
+  if (error) { $("#lErr").textContent = /invalid/i.test(error.message) ? "Nieprawidłowy e-mail lub hasło." : "Nie udało się zalogować: " + error.message; return; }
+  $("#lPass").value = ""; await enter(data.user);
+});
+
+async function enter(user){
+  const { data, error } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (error || !data || !data.active) {
+    await sb.auth.signOut(); show("login");
+    $("#lErr").textContent = error ? "Brak połączenia z bazą." : "To konto nie ma dostępu do aplikacji – skontaktuj się z koordynatorem.";
+    return;
+  }
+  me = data; show("app");
+  $("#who").innerHTML = `<b>${esc(me.full_name || user.email)}</b><br>${ROLE_LBL[me.role]}`;
+  $("#teamTab").hidden = !isKoord();
+  $("#fOp").hidden = !sees(); $("#byOp").hidden = !sees();
+  const u = ui(); if (u.q != null) { $("#q").value = u.q; $("#fStatus").value = u.s; $("#fKind").value = u.k || ""; }
+  await flush(); await load(); if (u.o != null && sees()) { $("#fOp").value = u.o; renderPlans(); }
+  const open = new URLSearchParams(location.search).get("open");
+  if (open) { history.replaceState(null, "", location.pathname); openPlan(open); }
+}
+
+// wysyła zmiany zapisane offline (np. tablet stracił internet w trakcie pracy)
+async function flush(){
+  if (!sb || !navigator.onLine) return;
+  const p = pending();
+  for (const id of Object.keys(p)) {
+    let d = null; try { d = JSON.parse(p[id].data); } catch(e) {}
+    const upd = { data: d, patient: (d && d.patient) || "" };
+    if (p[id].total != null) Object.assign(upd, { done: p[id].done, total: p[id].total, next_step: p[id].next || null });
+    const { data, error } = await sb.from("plans").update(upd).eq("id", id).select("id");
+    if (!error) { const q = pending(); if (q[id] && q[id].at === p[id].at) { delete q[id]; setPending(q); } }
+    if (!error && !data.length) toast("Nie zapisano zmian w jednym planie – brak dostępu (sprawdź u koordynatora).");
+  }
+}
+
+async function load(){
+  const [t, p] = await Promise.all([
+    sb.from("profiles").select("id,full_name,role,active").order("full_name"),
+    sb.from("plans").select("id,kind,patient,opiekun_id,done,total,next_step,status,updated_at,created_at").order("updated_at", { ascending: false })
+  ]);
+  if (t.error || p.error) { toast("Nie udało się pobrać danych z bazy."); return; }
+  team = t.data; plans = p.data;
+  const ops = team.filter(x => x.active && (x.role === "opiekun" || x.role === "koordynator"));
+  const cur = $("#fOp").value;
+  $("#fOp").innerHTML = `<option value="">Wszyscy opiekunowie</option>` + ops.map(o => `<option value="${o.id}">${esc(o.full_name)}</option>`).join("") + `<option value="none">— bez opiekuna —</option>`;
+  $("#fOp").value = cur;
+  renderPlans(); if (isKoord()) renderTeam();
+}
+
+function renderPlans(){
+  saveUi();
+  const q = $("#q").value.trim().toLowerCase(), st = $("#fStatus").value, op = $("#fOp").value, kd = $("#fKind").value;
+  const scope = plans.filter(p => (!op || (op === "none" ? !p.opiekun_id : p.opiekun_id === op)) && (!kd || p.kind === kd));
+  const act = scope.filter(p => p.status === "aktywny"), pend = pending();
+  const avg = act.length ? Math.round(act.reduce((s, p) => s + pct(p), 0) / act.length) : 0;
+  const stale = act.filter(p => Date.now() - new Date(p.updated_at) > 30 * 864e5).length;
+  $("#kpis").innerHTML = `
+    <div class="kpi"><span>Pacjenci w trakcie leczenia</span><b>${act.length}</b></div>
+    <div class="kpi"><span>Średni postęp leczenia</span><b>${avg}%</b></div>
+    <div class="kpi"><span>Leczenie zakończone</span><b>${scope.filter(p => p.status === "zakonczony").length}</b></div>
+    <div class="kpi"><span>Bez zmian od ponad 30 dni</span><b>${stale}</b><small> w trakcie</small></div>`;
+  if (sees()) {
+    const groups = {}; plans.filter(p => p.status === "aktywny" && (!kd || p.kind === kd)).forEach(p => { const k = p.opiekun_id || "none"; (groups[k] = groups[k] || []).push(p); });
+    const rows = Object.entries(groups).map(([k, ps]) => ({ k, n: ps.length, a: Math.round(ps.reduce((s, p) => s + pct(p), 0) / ps.length), name: k === "none" ? "— bez opiekuna —" : nameOf(k) }))
+      .sort((a, b) => b.n - a.n);
+    $("#byOpList").innerHTML = rows.length ? rows.map(r => `<div class="r"><span>${esc(r.name)}</span><span><b>${r.n}</b> ${r.n === 1 ? "pacjent" : "pac."}</span><span class="pb"><i style="width:${r.a}%"></i></span><span>${r.a}%</span></div>`).join("")
+      : `<div style="color:var(--muted)">Brak pacjentów w trakcie leczenia.</div>`;
+  }
+  const list = scope.filter(p => (!st || p.status === st) && (!q || (p.patient || "").toLowerCase().includes(q)));
+  const opSel = (p) => `<select data-op="${p.id}" aria-label="Opiekun pacjenta"><option value="">— bez opiekuna —</option>${team.filter(t => t.active || t.id === p.opiekun_id).map(t => `<option value="${t.id}" ${t.id === p.opiekun_id ? "selected" : ""}>${esc(t.full_name)}</option>`).join("")}</select>`;
+  $("#plist").innerHTML = list.length ? list.map(p => {
+    const v = pct(p), closed = p.status === "zakonczony";
+    return `<div class="prow ${closed ? "closed" : ""}">
+      <div class="nm"><b>${esc(p.patient || "(bez nazwiska)")}</b>
+        <small><span class="tag ${p.kind}">${KIND_LBL[p.kind]}</span>${closed ? `<span class="tag end">zakończone</span>` : ""}${pend[p.id] ? `<span class="tag" title="Zmiany czekają na wysłanie">niewysłane zmiany</span>` : ""}</small>
+        <small>${sees() ? "Opiekun: " + esc(nameOf(p.opiekun_id)) + " · " : ""}zmiana: ${plDate(p.updated_at)}</small></div>
+      <div class="prog">
+        <div class="pt"><b>${v}%</b> · wykonano ${p.done} z ${p.total} ${p.total === 1 ? "zabiegu" : "zabiegów"}</div>
+        <div class="pb" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100"><i style="width:${v}%"></i></div>
+        <div class="nx">${p.total && p.done >= p.total ? "✓ Wszystkie zaplanowane zabiegi wykonane" : p.next_step ? "Następny krok: " + esc(p.next_step) : `<span style="color:var(--muted)">Brak zaplanowanych zabiegów</span>`}</div>
+      </div>
+      <div class="acts">
+        ${isKoord() ? opSel(p) : ""}
+        <button class="btn sm" data-status="${p.id}">${closed ? "Wznów leczenie" : "Zakończ leczenie"}</button>
+        ${isKoord() ? `<button class="btn sm danger" data-del="${p.id}" title="Usuń plan">Usuń</button>` : ""}
+        <button class="btn sm primary" data-open="${p.id}">Otwórz plan</button>
+      </div></div>`;
+  }).join("") : `<div class="empty">${plans.length ? "Brak pacjentów dla wybranych filtrów." : "Nie ma jeszcze żadnych planów. Utwórz pierwszy przyciskiem „+ Plan…”."}</div>`;
+}
+
+function renderTeam(){
+  const cnt = (id) => plans.filter(p => p.opiekun_id === id && p.status === "aktywny").length;
+  $("#teamBody").innerHTML = team.map(t => `<tr>
+    <td><input type="text" data-tname="${t.id}" value="${esc(t.full_name)}" aria-label="Imię i nazwisko"></td>
+    <td><select data-trole="${t.id}" ${t.id === me.id ? "disabled title='Nie można zmienić własnej roli'" : ""}>${Object.entries(ROLE_LBL).map(([k, l]) => `<option value="${k}" ${k === t.role ? "selected" : ""}>${l}</option>`).join("")}</select></td>
+    <td><input type="checkbox" data-tact="${t.id}" ${t.active ? "checked" : ""} ${t.id === me.id ? "disabled" : ""} aria-label="Aktywne konto"></td>
+    <td>${cnt(t.id)}</td></tr>`).join("");
+}
+
+async function openPlan(id){
+  const { data, error } = await sb.from("plans").select("id,kind,data,opiekun_id").eq("id", id).maybeSingle();
+  if (error || !data) { toast(error ? "Brak połączenia z bazą – nie można otworzyć planu." : "Nie masz dostępu do tego planu."); return; }
+  const p = pending();
+  // niewysłane zmiany z tego urządzenia mają pierwszeństwo przed wersją z bazy
+  const local = p[id] ? p[id].data : null;
+  if (local) localStorage.setItem(KEYS[data.kind], local);
+  else if (data.data) localStorage.setItem(KEYS[data.kind], JSON.stringify(data.data));
+  else localStorage.removeItem(KEYS[data.kind]);
+  localStorage.setItem(OKEY, id);
+  location.href = PAGES[data.kind] + "?plan=" + encodeURIComponent(id);
+}
+
+let newKind = "bio";
+function openNew(kind){
+  newKind = kind; $("#dNewT").textContent = "Nowy plan " + KIND_LBL[kind]; $("#nErr").textContent = ""; $("#nPatient").value = "";
+  const ops = team.filter(t => t.active && t.role !== "lekarz");
+  $("#nOp").innerHTML = ops.map(o => `<option value="${o.id}" ${o.id === me.id ? "selected" : ""}>${esc(o.full_name)}</option>`).join("");
+  $("#nOpWrap").hidden = !sees();
+  $("#dNew").showModal(); $("#nPatient").focus();
+}
+$("#newForm").addEventListener("submit", async (e) => {
+  if (e.submitter && e.submitter.value === "cancel") return;
+  e.preventDefault();
+  const patient = $("#nPatient").value.trim(); if (!patient) return;
+  const opiekun_id = sees() ? ($("#nOp").value || null) : me.id;
+  const opName = opiekun_id ? nameOf(opiekun_id) : "";
+  // dane startowe planu: nazwisko pacjenta i opiekun są od razu wpisane w aplikacji
+  const start = { patient, opiekun: opName };
+  $("#nOk").disabled = true;
+  const { data, error } = await sb.from("plans").insert({ kind: newKind, patient, opiekun_id, data: start }).select("id").single();
+  $("#nOk").disabled = false;
+  if (error) { $("#nErr").textContent = "Nie udało się utworzyć planu: " + error.message; return; }
+  $("#dNew").close(); openPlan(data.id);
+});
+
+document.addEventListener("click", async (e) => {
+  const t = e.target;
+  if (t.closest("[data-tab]")) { const k = t.closest("[data-tab]").dataset.tab; document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === k)); $("#tPat").hidden = k !== "pat"; $("#tTeam").hidden = k !== "team"; return; }
+  if (t.closest("[data-new]")) { openNew(t.closest("[data-new]").dataset.new); return; }
+  if (t.closest("[data-open]")) { openPlan(t.closest("[data-open]").dataset.open); return; }
+  const s = t.closest("[data-status]");
+  if (s) { const p = plans.find(x => x.id === s.dataset.status); const status = p.status === "aktywny" ? "zakonczony" : "aktywny";
+    const { error } = await sb.from("plans").update({ status }).eq("id", p.id); if (error) return toast("Nie zapisano zmiany.");
+    toast(status === "zakonczony" ? "Leczenie oznaczone jako zakończone." : "Leczenie wznowione."); return load(); }
+  const d = t.closest("[data-del]");
+  if (d) { const p = plans.find(x => x.id === d.dataset.del);
+    if (!confirm(`Usunąć na stałe plan pacjenta „${p.patient}”? Tej operacji nie można cofnąć.`)) return;
+    const { error } = await sb.from("plans").delete().eq("id", p.id); if (error) return toast("Nie udało się usunąć planu.");
+    toast("Plan usunięty."); return load(); }
+  if (t.closest("#logout")) {
+    if (Object.keys(pending()).length && !confirm("Na tym urządzeniu są niewysłane zmiany w planach. Wylogowanie je usunie. Kontynuować?")) return;
+    Object.values(KEYS).concat([PKEY, OKEY]).forEach(k => localStorage.removeItem(k));
+    await sb.auth.signOut(); me = null; plans = []; team = []; show("login"); return;
+  }
+});
+document.addEventListener("change", async (e) => {
+  const t = e.target;
+  if (t.matches("#fStatus,#fOp,#fKind")) return renderPlans();
+  if (t.matches("[data-op]")) { const { error } = await sb.from("plans").update({ opiekun_id: t.value || null }).eq("id", t.dataset.op);
+    toast(error ? "Nie zapisano zmiany opiekuna." : "Zmieniono opiekuna pacjenta."); return load(); }
+  if (t.matches("[data-trole]")) { const { error } = await sb.from("profiles").update({ role: t.value }).eq("id", t.dataset.trole); toast(error ? "Nie zapisano roli." : "Zapisano rolę."); return load(); }
+  if (t.matches("[data-tact]")) { const { error } = await sb.from("profiles").update({ active: t.checked }).eq("id", t.dataset.tact); toast(error ? "Nie zapisano zmiany." : t.checked ? "Konto aktywne." : "Konto zablokowane."); return load(); }
+  if (t.matches("[data-tname]")) { const { error } = await sb.from("profiles").update({ full_name: t.value.trim() }).eq("id", t.dataset.tname); toast(error ? "Nie zapisano nazwiska." : "Zapisano."); return load(); }
+});
+$("#q").addEventListener("input", renderPlans);
+
+try { if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js"); } catch(e) {}
+init();
+</script>
+</body>
+</html>
